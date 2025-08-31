@@ -33,8 +33,14 @@ async def process_message(user_input, chat_history_list, system_prompt, model_na
     system_message = SystemMessage(content=system_prompt)
     chat_history = ChatHistory(
         history=[
-            ChatHistoryEntry(user=UserMessage(content=entry[0]), assistant=entry[1])
+            ChatHistoryEntry(
+                user=UserMessage(content=entry["content"]),
+                assistant=entry["content"] if entry["role"] == "assistant" else None,
+            )
             for entry in chat_history_list
+            if isinstance(entry, dict)
+            and "role" in entry
+            and entry["role"] == "assistant"
         ]
     )
 
@@ -51,10 +57,13 @@ async def process_message(user_input, chat_history_list, system_prompt, model_na
 async def respond(message, chat_history, system_prompt, model):
     streaming_response = process_message(message, chat_history, system_prompt, model)
     updated_history = list(chat_history)
-    updated_history.append([message, ""])  # Add user message with empty bot response
+    updated_history.append({"role": "user", "content": message})  # Add user message
+    updated_history.append(
+        {"role": "assistant", "content": ""}
+    )  # Add empty assistant response
 
     async for partial_response in streaming_response:
-        updated_history[-1][1] = partial_response
+        updated_history[-1]["content"] = partial_response  # Update only the content
         yield "", updated_history, updated_history
 
 
@@ -69,7 +78,6 @@ with gr.Blocks(
         with gr.Column(scale=1):
             gr.Markdown("""
                 <h1><center>Automated Prompt Engineering System</center></h1> 
-                <center>Geben Sie das Thema an und drücken Sie auf Senden um den Prozess zu beginnen.</center>
                """)
 
             with gr.Row():
@@ -84,9 +92,9 @@ with gr.Blocks(
                         model = gr.Textbox(visible=False)
                         system_prompt_input = gr.Textbox(visible=False, value="autope")
                     with gr.Row():
-                        chatbot = gr.Chatbot(show_copy_all_button=True)
+                        chatbot = gr.Chatbot(type="messages", show_copy_all_button=True)
                     with gr.Row():
-                        msg = gr.Textbox(label="Geben Sie das Thema ein")
+                        msg = gr.Textbox(label="Geben Sie hier das Thema ein")
                     with gr.Row():
                         senden = gr.Button("Senden", variant="primary")
                         clear = gr.ClearButton(

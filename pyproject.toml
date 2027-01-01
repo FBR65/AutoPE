@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Automated Prompt Engineering System mit Ollama und Gradio"
 readme = "README.md"
 requires-python = ">=3.8"
-license = {text = "AGPLv3"}
+license = {text = "MIT"}
 
 keywords = ["prompt-engineering", "ollama", "gradio", "ai", "optimization"]
 classifiers = [

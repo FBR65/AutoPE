@@ -99,7 +99,7 @@ AutoPE folgt einem strukturierten vierstufigen Prozess:
 
 ## Lizenz
 
-Dieses Projekt ist unter der AGPLv3-Lizenz lizenziert. Siehe die Datei [LICENSE](LICENSE) für weitere Details.
+Dieses Projekt ist unter der MIT-Lizenz lizenziert. Siehe die Datei [LICENSE](LICENSE) für weitere Details.
 
 
 ## Lizenzhinweis
